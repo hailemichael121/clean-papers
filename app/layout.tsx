@@ -1,13 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Noto_Sans_Ethiopic } from "next/font/google";
 import "./globals.css";
-import { ThemeProvider } from "next-themes";
-import { Toaster } from "@/components/ui/toaster";
-import { Navigation } from "@/components/navigation";
-import { ErrorBoundary } from "@/components/error-boundary";
-import { Suspense } from "react";
-import { Loading } from "@/components/loading";
-import { SessionChecker } from "@/components/session-checker";
+import { Providers } from "./providers"; // Import the new Providers component
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const notoSansEthiopic = Noto_Sans_Ethiopic({
@@ -15,11 +9,77 @@ const notoSansEthiopic = Noto_Sans_Ethiopic({
   variable: "--font-ethiopic",
   weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
 });
+export const metadata = {
+  // Primary SEO Information
+  title: {
+    default: "Clean Papers | Premium Paper & Printing Supplies in Ethiopia",
+    template: "%s | Clean Papers",
+  },
+  description:
+    "Clean Papers (ንፁህ) is Ethiopia's premier supplier of high-quality paper, printing machinery, and consumables. We serve printing enterprises, local businesses, and organizations in Addis Ababa and Hawassa with reliable products and exceptional service.",
+  keywords: [
+    "Clean Papers",
+    "ንፁህ papers",
+    "paper supplier Addis Ababa",
+    "printing paper Ethiopia",
+    "printing supplies",
+    "printing machines Ethiopia",
+    "office paper",
+    "paper Hawassa",
+    "Yihun Shekuri",
+    "Ethiopian printing industry",
+  ],
+  authors: [{ name: "Yihun Shekuri", url: "https://cleanpapers.netlify.app/" }],
 
-export const metadata: Metadata = {
-  /* ... your metadata ... */
+  // Social Media & Open Graph (for sharing on platforms like Facebook)
+  openGraph: {
+    title: "Clean Papers | Your Partner for Printing & Paper Excellence",
+    description:
+      "Discover a wide range of paper products, printing equipment, and professional services tailored for the Ethiopian market. Quality and reliability you can trust.",
+    url: "https://cleanpapers.netlify.app/",
+    siteName: "Clean Papers",
+    images: [
+      {
+        url: "https://cleanpapers.netlify.app/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "Clean Papers logo and products",
+      },
+    ],
+    locale: "en_US",
+    type: "website",
+  },
+
+  // Twitter Cards (for sharing on Twitter)
+  twitter: {
+    card: "summary_large_image",
+    title: "Clean Papers | Premium Paper & Printing Supplies",
+    description:
+      "Your go-to source for paper, printing machinery, and consumables in Addis Ababa, Ethiopia.",
+    creator: "@yihunshekuri", // If applicable
+    images: ["https://cleanpapers.netlify.app/twitter-image.png"],
+  },
+
+  // Favicons and Icons
+  icons: {
+    icon: "/favicon.ico",
+    shortcut: "/favicon-16x16.png",
+    apple: "/apple-touch-icon.png",
+  },
+
+  // Instructions for Search Engine Crawlers
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
 };
-
 export default function RootLayout({
   children,
 }: {
@@ -30,21 +90,9 @@ export default function RootLayout({
       <body
         className={`${inter.variable} ${notoSansEthiopic.variable} font-sans antialiased`}
       >
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          disableTransitionOnChange
-        >
-          <SessionChecker />
-          <ErrorBoundary>
-            <Suspense fallback={<Loading />}>
-              <Navigation />
-              <main className="flex-1">{children}</main>
-            </Suspense>
-          </ErrorBoundary>
-          <Toaster />
-        </ThemeProvider>
+        <Providers>
+          <main className="flex-1">{children}</main>
+        </Providers>
       </body>
     </html>
   );

@@ -26,7 +26,7 @@ export function Navigation() {
   const navItems = [
     { name: "Home", href: "/" },
     { name: "Shop", href: "/shop" },
-    { name: "B2B", href: "/bulk" },
+    { name: "B3B", href: "/bulk" },
     { name: "Services", href: "/services" },
     { name: "About", href: "/about" },
     { name: "Contact", href: "/contact" },
@@ -72,15 +72,20 @@ export function Navigation() {
               />
             )}
           </Link> */}
-          <Image
-            src={
-              theme === "dark" ? "/logoHeaderDarkmode.png" : "/logoHeader.png"
-            }
-            alt="Clean Papers Logo"
-            width={100}
-            height={100}
-            className="h-40 w-60 mb-4"
-          />
+          {isMounted ? (
+            <Image
+              src={
+                theme === "dark" ? "/logoHeaderDarkmode.png" : "/logoHeader.png"
+              }
+              alt="Clean Papers Logo"
+              width={100}
+              height={100}
+              className="h-40 w-60 mb-4"
+            />
+          ) : (
+            // Optional: render nothing or a simple placeholder on server
+            <div style={{ width: 100, height: 100 }} />
+          )}
         </div>
 
         {/* Desktop Navigation */}
