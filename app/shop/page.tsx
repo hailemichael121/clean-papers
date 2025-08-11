@@ -35,7 +35,7 @@ const products: Product[] = [
     name: "A4 Premium Copy Paper",
     description: "High-quality A4 paper, 80gsm, ideal for everyday printing.",
     price: 150.0,
-    categories: ["Copy Paper", "Printing Paper"], // multiple categories here
+    categories: ["Copy-Paper", "Printing-Paper"], // multiple categories here
     image: "/stack-of-a4-paper.png",
     rating: 4.5,
     reviews: 120,
@@ -46,7 +46,7 @@ const products: Product[] = [
     description:
       "200gsm textured paper, perfect for artistic prints and crafts.",
     price: 350.0,
-    categories: ["Specialty Paper", "Printing Paper"],
+    categories: ["Specialty-Paper", "Printing-Paper"],
     image: "/textured-art-paper.png",
     rating: 4.8,
     reviews: 75,
@@ -56,7 +56,7 @@ const products: Product[] = [
     name: "Glossy Photo Paper (A4)",
     description: "High-gloss finish, 220gsm, for vibrant photo prints.",
     price: 200.0,
-    categories: ["Photo Paper", "Printing Paper"],
+    categories: ["Photo-Paper", "Printing-Paper"],
     image: "/glossy-photo-paper.png",
     rating: 4.7,
     reviews: 90,
@@ -67,7 +67,7 @@ const products: Product[] = [
     name: "Eco-friendly Recycled Paper",
     description: "100% recycled paper, 75gsm, for sustainable printing.",
     price: 180.0,
-    categories: ["Eco-friendly", "Printing Paper"],
+    categories: ["Eco-friendly", "Printing-Paper"],
     image: "/eco-friendly-paper.png",
     rating: 4.6,
     reviews: 60,
@@ -77,7 +77,7 @@ const products: Product[] = [
     name: "High-Speed Inkjet Printer",
     description: "Fast and efficient inkjet printer, ideal for home use.",
     price: 12000.0,
-    categories: ["Printers & Machinery"],
+    categories: ["Printers-&-Machinery"],
     image: "/inkjet-printer.png",
     rating: 4.3,
     reviews: 45,
@@ -87,7 +87,7 @@ const products: Product[] = [
     name: "Professional Laser Printer",
     description: "High-performance laser printer for office use.",
     price: 25000.0,
-    categories: ["Printers & Machinery"],
+    categories: ["Printers-&-Machinery"],
     image: "/laser-printer.png",
     rating: 4.9,
     reviews: 30,
@@ -97,7 +97,7 @@ const products: Product[] = [
     name: "Premium Quality T-Shirt",
     description: "100% cotton, available in various sizes and colors.",
     price: 800.0,
-    categories: ["Apparel & Tools"],
+    categories: ["Apparel-&-Tools"],
     image: "/premium-tshirt.png",
     rating: 4.2,
     reviews: 150,
@@ -107,7 +107,7 @@ const products: Product[] = [
     name: "Heavy-Duty Work Gloves",
     description: "Durable gloves for heavy-duty tasks, size M/L.",
     price: 250.0,
-    categories: ["Apparel & Tools"],
+    categories: ["Apparel-&-Tools"],
     image: "/work-gloves.png",
     rating: 4.4,
     reviews: 80,
@@ -125,9 +125,8 @@ export default function ShopPage() {
 
   const { addToCart } = useStore();
   const { toast } = useToast();
-
   useEffect(() => {
-    setCategory(queryCategory);
+    setCategory(queryCategory.toLowerCase());
   }, [queryCategory]);
 
   const filteredProducts = products
@@ -135,8 +134,13 @@ export default function ShopPage() {
       const matchesSearch =
         product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         product.description.toLowerCase().includes(searchTerm.toLowerCase());
+      const normalizedCategory = category.toLowerCase();
+
       const matchesCategory =
-        category === "all" || product.categories.includes(category);
+        category === "all" ||
+        product.categories.some(
+          (cat) => cat.toLowerCase() === normalizedCategory
+        );
 
       const matchesPrice =
         product.price >= priceRange[0] && product.price <= priceRange[1];
@@ -195,16 +199,16 @@ export default function ShopPage() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Categories</SelectItem>
-                <SelectItem value="Copy Paper">Copy Paper</SelectItem>
-                <SelectItem value="Specialty Paper">Specialty Paper</SelectItem>
-                <SelectItem value="Photo Paper">Photo Paper</SelectItem>
+                <SelectItem value="Copy-Paper">Copy Paper</SelectItem>
+                <SelectItem value="Specialty-Paper">Specialty Paper</SelectItem>
+                <SelectItem value="Photo-Paper">Photo Paper</SelectItem>
                 <SelectItem value="Eco-friendly">Eco-friendly</SelectItem>
                 <SelectItem value="Consumables">Consumables</SelectItem>
-                <SelectItem value="Printing Paper">Printing Paper</SelectItem>
-                <SelectItem value="Printers & Machinery">
+                <SelectItem value="Printing-Paper">Printing Paper</SelectItem>
+                <SelectItem value="Printers-&-Machinery">
                   Printers & Machinery
                 </SelectItem>
-                <SelectItem value="Apparel & Tools">Apparel & Tools</SelectItem>
+                <SelectItem value="Apparel-&-Tools">Apparel & Tools</SelectItem>
               </SelectContent>
             </Select>
           </div>

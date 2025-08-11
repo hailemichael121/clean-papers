@@ -60,13 +60,6 @@ export const metadata = {
     images: ["https://cleanpapers.netlify.app/twitter-image.png"],
   },
 
-  // Favicons and Icons
-  icons: {
-    icon: "/favicon.ico",
-    shortcut: "/favicon-16x16.png",
-    apple: "/apple-touch-icon.png",
-  },
-
   // Instructions for Search Engine Crawlers
   robots: {
     index: true,

@@ -52,29 +52,54 @@ const testimonials = [
 const categories = [
   {
     icon: FileText,
+    title: "Copy Paper",
+    desc: "High-quality papers for everyday copying and printing.",
+    href: "/shop?category=copy-paper",
+  },
+  {
+    icon: FileText,
+    title: "Specialty Paper",
+    desc: "Unique textures and finishes for creative projects.",
+    href: "/shop?category=specialty-paper",
+  },
+  {
+    icon: FileText,
+    title: "Photo Paper",
+    desc: "Glossy and matte papers for stunning photo prints.",
+    href: "/shop?category=photo-paper",
+  },
+  {
+    icon: FileText,
+    title: "Eco-friendly",
+    desc: "Sustainable and recycled printing papers.",
+    href: "/shop?category=eco-friendly",
+  },
+  {
+    icon: Package,
+    title: "Consumables",
+    desc: "Quality inks and printing supplies.",
+    href: "/shop?category=consumables",
+  },
+  {
+    icon: FileText,
     title: "Printing Paper",
-    desc: "Premium papers by weight, finish & size",
+    desc: "Premium papers by weight, finish & size.",
     href: "/shop?category=printing-paper",
   },
   {
     icon: Printer,
     title: "Printers & Machinery",
-    desc: "Professional printing equipment",
-    href: "/shop?category=printers",
-  },
-  {
-    icon: Package,
-    title: "Inks & Consumables",
-    desc: "Quality inks and printing supplies",
-    href: "/shop?category=Consumables",
+    desc: "Professional printing equipment.",
+    href: "/shop?category=printers-machinery",
   },
   {
     icon: Shirt,
     title: "Apparel & Tools",
-    desc: "Printing garments and finishing tools",
-    href: "/shop?category=apparel",
+    desc: "Garments and finishing tools for printing.",
+    href: "/shop?category=apparel-tools",
   },
 ];
+
 export default function HomePage() {
   const addToCart = useStore((state) => state.addToCart);
   const { toast } = useToast();
