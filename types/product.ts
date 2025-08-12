@@ -3,9 +3,19 @@ export interface Product {
   name: string;
   description: string;
   price: number;
-  categories: string[];
+  category: string;
   image: string;
-  rating: number;
-  reviews: number;
-  // Add any other relevant product properties here
+  images?: string[];
+  stock?: number;
+  rating?: number;
+  reviews?: number;
+  features?: string[];
+  specifications?: Record<string, string>;
+  tags?: string[];
+  createdAt?: Date;
+  updatedAt?: Date;
+}
+
+export interface CartItem extends Product {
+  quantity: number;
 }

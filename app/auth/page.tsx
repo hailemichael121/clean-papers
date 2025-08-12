@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,16 +17,18 @@ import {
   Lock,
   LogIn,
   UserPlus,
+  Shield,
 } from "lucide-react";
 import Link from "next/link";
 
 export default function AuthPage() {
   const router = useRouter();
-  const { login, register, isLoading } = useAuth();
+  const { login, register, isLoading, demoLogin, adminLogin } = useAuth();
   const { toast } = useToast();
 
   const [isLogin, setIsLogin] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
+  const [showAdminLogin, setShowAdminLogin] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -45,6 +47,25 @@ export default function AuthPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    if (showAdminLogin) {
+      const success = await adminLogin(formData.email, formData.password);
+      if (success) {
+        toast({
+          title: "Admin Access Granted",
+          description: "You have logged in as an administrator.",
+        });
+        // Redirect to admin dashboard after a slight delay
+        setTimeout(() => router.push("/admin"), 1500);
+      } else {
+        toast({
+          title: "Admin Login Failed",
+          description: "Invalid admin credentials.",
+          variant: "destructive",
+        });
+      }
+      return;
+    }
+
     if (isLogin) {
       const success = await login(formData.email, formData.password);
       if (success) {
@@ -52,7 +73,8 @@ export default function AuthPage() {
           title: "Welcome back!",
           description: "You have been logged in successfully.",
         });
-        router.push("/account");
+        // Redirect to account page after a slight delay
+        setTimeout(() => router.push("/account"), 1500);
       } else {
         toast({
           title: "Login Failed",
@@ -71,13 +93,20 @@ export default function AuthPage() {
         return;
       }
 
-      const success = await register(formData);
+      const success = await register({
+        name: formData.name,
+        email: formData.email,
+        phone: formData.phone,
+        password: formData.password,
+      });
+
       if (success) {
         toast({
           title: "Account Created!",
           description: "Your account has been created successfully.",
         });
-        router.push("/account");
+        // Redirect to account page after a slight delay
+        setTimeout(() => router.push("/account"), 1500);
       } else {
         toast({
           title: "Registration Failed",
@@ -87,24 +116,76 @@ export default function AuthPage() {
       }
     }
   };
+  const handleDemoLogin = () => {
+    demoLogin();
+    toast({
+      title: "Demo Mode Activated",
+      description: "You're now signed in as a demo user.",
+    });
+    router.push("/account");
+  };
+
+  const handleTitleClick = useCallback(() => {
+    let lastClickTime = 0;
+    let clickCount = 0;
+
+    return () => {
+      const now = Date.now();
+      if (!lastClickTime || now - lastClickTime > 300) {
+        clickCount = 1;
+      } else {
+        clickCount++;
+      }
+      lastClickTime = now;
+
+      if (clickCount === 3) {
+        setShowAdminLogin(true);
+        setIsLogin(true);
+        toast({
+          title: "Admin Login Activated",
+          description: "Enter admin credentials",
+        });
+      }
+    };
+  }, []);
+
+  const resetToUserLogin = () => {
+    setShowAdminLogin(false);
+    setFormData({
+      name: "",
+      email: "",
+      phone: "",
+      password: "",
+      confirmPassword: "",
+    });
+  };
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center py-12 px-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-foreground mb-2">
-            {isLogin ? "Welcome Back" : "Create Account"}
+          <h1
+            className="text-3xl font-bold text-foreground mb-2 cursor-pointer"
+            onClick={handleTitleClick()}
+          >
+            {showAdminLogin
+              ? "Admin Login"
+              : isLogin
+              ? "Welcome Back"
+              : "Create Account"}
           </h1>
           <p className="text-muted-foreground">
-            {isLogin
-              ? "Sign in to your Clean Papers  account"
-              : "Join Clean Papers  for better printing supplies"}
+            {showAdminLogin
+              ? "Enter administrator credentials"
+              : isLogin
+              ? "Sign in to your Clean Papers account"
+              : "Join Clean Papers for better printing supplies"}
           </p>
         </div>
 
         <MorphicCard className="p-8">
           <form onSubmit={handleSubmit} className="space-y-6">
-            {!isLogin && (
+            {!isLogin && !showAdminLogin && (
               <div>
                 <Label htmlFor="name" className="text-foreground">
                   Full Name
@@ -127,26 +208,30 @@ export default function AuthPage() {
 
             <div>
               <Label htmlFor="email" className="text-foreground">
-                Email / Username
+                {showAdminLogin ? "Admin Email" : "Email / Username"}
               </Label>
               <div className="relative mt-1">
                 <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
                   id="email"
                   name="email"
-                  type="text"
+                  type="email"
                   value={formData.email}
                   onChange={handleInputChange}
                   required
                   className="pl-10"
                   placeholder={
-                    isLogin ? "user (demo)" : "your.email@example.com"
+                    showAdminLogin
+                      ? "admin@cleanpapers.et"
+                      : isLogin
+                      ? "user (demo)"
+                      : "your.email@example.com"
                   }
                 />
               </div>
             </div>
 
-            {!isLogin && (
+            {!isLogin && !showAdminLogin && (
               <div>
                 <Label htmlFor="phone" className="text-foreground">
                   Phone Number
@@ -182,7 +267,11 @@ export default function AuthPage() {
                   required
                   className="pl-10 pr-10"
                   placeholder={
-                    isLogin ? "password (demo)" : "Create a strong password"
+                    showAdminLogin
+                      ? "admin password"
+                      : isLogin
+                      ? "password (demo)"
+                      : "Create a strong password"
                   }
                 />
                 <Button
@@ -201,7 +290,7 @@ export default function AuthPage() {
               </div>
             </div>
 
-            {!isLogin && (
+            {!isLogin && !showAdminLogin && (
               <div>
                 <Label htmlFor="confirmPassword" className="text-foreground">
                   Confirm Password
@@ -222,6 +311,13 @@ export default function AuthPage() {
               </div>
             )}
 
+            {showAdminLogin && (
+              <div className="flex items-center justify-center gap-2 text-sm text-yellow-600 mb-4">
+                <Shield className="h-4 w-4" />
+                <span>Administrator Access</span>
+              </div>
+            )}
+
             <Button
               type="submit"
               className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
@@ -229,6 +325,11 @@ export default function AuthPage() {
             >
               {isLoading ? (
                 "Processing..."
+              ) : showAdminLogin ? (
+                <>
+                  <Shield className="h-4 w-4 mr-2" />
+                  Authenticate Admin
+                </>
               ) : isLogin ? (
                 <>
                   <LogIn className="h-4 w-4 mr-2" />
@@ -243,29 +344,46 @@ export default function AuthPage() {
             </Button>
           </form>
 
-          <div className="mt-6 text-center">
-            <p className="text-sm text-muted-foreground">
-              {isLogin ? "Don't have an account?" : "Already have an account?"}
+          {showAdminLogin ? (
+            <div className="mt-4 text-center">
               <Button
                 variant="link"
-                className="p-0 ml-1 text-primary"
-                onClick={() => setIsLogin(!isLogin)}
+                className="text-muted-foreground"
+                onClick={resetToUserLogin}
               >
-                {isLogin ? "Sign up" : "Sign in"}
+                ← Back to User Login
               </Button>
-            </p>
-          </div>
-
-          {isLogin && (
-            <div className="mt-4 p-4 bg-muted/20 rounded-lg">
-              <p className="text-xs text-muted-foreground text-center">
-                <strong>Demo Credentials:</strong>
-                <br />
-                Username: <code>user</code>
-                <br />
-                Password: <code>password</code>
-              </p>
             </div>
+          ) : (
+            <>
+              <div className="mt-6 text-center">
+                <p className="text-sm text-muted-foreground">
+                  {isLogin
+                    ? "Don't have an account?"
+                    : "Already have an account?"}
+                  <Button
+                    variant="link"
+                    className="p-0 ml-1 text-primary"
+                    onClick={() => setIsLogin(!isLogin)}
+                  >
+                    {isLogin ? "Sign up" : "Sign in"}
+                  </Button>
+                </p>
+              </div>
+
+              {isLogin && (
+                <div className="mt-6">
+                  <Button
+                    variant="outline"
+                    className="w-full"
+                    onClick={handleDemoLogin}
+                    disabled={isLoading}
+                  >
+                    Try Demo Account
+                  </Button>
+                </div>
+              )}
+            </>
           )}
         </MorphicCard>
 

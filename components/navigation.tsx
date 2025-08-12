@@ -33,54 +33,57 @@ export function Navigation() {
   ];
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 pt-4 pb-2 shadow-md transition-colors duration-300">
+    <header className="sticky top-0 h-16 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 pt-4 pb-2 shadow-md transition-colors duration-300">
       <div className="container flex h-12 items-center justify-between mt-4 mb-4">
         {/* Logo/Brand Name */}
 
         <div className="mb-0 flex flex-h items-center">
-          {/* <Link
-            href="/"
-            className="relative flex flex-col items-start px-2 py-1 cursor-pointer select-none
-                     bg-white/20 backdrop-blur-md rounded-md
-                     shadow-[0_4px_30px_rgba(255,255,255,0.1)] transition-colors duration-300 hover:bg-white/30 m-0"
-            style={{ fontFamily: "MyAmharicFont, sans-serif" }}
-          >
-            <span className="text-primary font-bold text-5xl leading-none pt-2">
-              ንፁህ
-            </span>
-            <span className="hidden md:inline text-primary font-bold text-xl leading-none tracking-wide">
-              ወረቀት አቅራቢ
-            </span>
+          {/*
+            
+            <Link
+              href="/"
+              className="relative flex flex-col items-start px-2 py-1 cursor-pointer select-none
+                      bg-white/20 backdrop-blur-md rounded-md
+                      shadow-[0_4px_30px_rgba(255,255,255,0.1)] transition-colors duration-300 hover:bg-white/30 m-0"
+              style={{ fontFamily: "MyAmharicFont, sans-serif" }}
+            >
+              <span className="text-primary font-bold text-5xl leading-none pt-2">
+                ንፁህ
+              </span>
+              <span className="hidden md:inline text-primary font-bold text-xl leading-none tracking-wide">
+                ወረቀት አቅራቢ
+              </span>
 
-            {isMounted && (
-              <span
-                aria-hidden="true"
-                className="absolute top-0 right-0 h-full w-8 pointer-events-none"
-                style={{
-                  clipPath: "polygon(0 0, 100% 0, 100% 100%)",
-                  background:
-                    theme === "dark"
-                      ? "linear-gradient(to top left, rgba(255,255,255,0.4), transparent)"
-                      : "linear-gradient(to top left, rgba(0,0,0,0.1), transparent)",
-                  transformOrigin: "top right",
-                  transform: "skewX(-15deg)",
-                  boxShadow:
-                    theme === "dark"
-                      ? "inset -2px 0 6px rgba(255,255,255,0.3)"
-                      : "inset -2px 0 6px rgba(0,0,0,0.15)",
-                }}
-              />
-            )}
-          </Link> */}
+              {isMounted && (
+                <span
+                  aria-hidden="true"
+                  className="absolute top-0 right-0 h-full w-8 pointer-events-none"
+                  style={{
+                    clipPath: "polygon(0 0, 100% 0, 100% 100%)",
+                    background:
+                      theme === "dark"
+                        ? "linear-gradient(to top left, rgba(255,255,255,0.4), transparent)"
+                        : "linear-gradient(to top left, rgba(0,0,0,0.1), transparent)",
+                    transformOrigin: "top right",
+                    transform: "skewX(-15deg)",
+                    boxShadow:
+                      theme === "dark"
+                        ? "inset -2px 0 6px rgba(255,255,255,0.3)"
+                        : "inset -2px 0 6px rgba(0,0,0,0.15)",
+                  }}
+                />
+              )}
+            </Link> */}
           {isMounted ? (
             <Image
               src={
                 theme === "dark" ? "/logoHeaderDarkmode.png" : "/logoHeader.png"
               }
               alt="Clean Papers Logo"
-              width={100}
-              height={100}
-              className="h-40 w-60 mb-4"
+              width={60}
+              height={40}
+              className="h-30 w-40 mb-4"
+              priority
             />
           ) : (
             // Optional: render nothing or a simple placeholder on server
@@ -123,7 +126,7 @@ export function Navigation() {
           <Button
             variant="ghost"
             size="icon"
-            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            onClick={() => setTheme(theme === "light" ? "dark" : "light")}
           >
             {isMounted &&
               (theme === "dark" ? (

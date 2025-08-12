@@ -111,7 +111,7 @@ export default function HomePage() {
         name: product.name,
         price: product.price,
         image: product.image,
-        categories: [product.category],
+        category: product.category,
         description: product.description || "",
         rating: product.rating || 0,
         reviews: product.reviews || [],
@@ -123,7 +123,6 @@ export default function HomePage() {
       description: `${product.name} has been added to your cart.`,
     });
   };
-
   return (
     <div className="min-h-screen bg-background">
       {/* Hero Section */}

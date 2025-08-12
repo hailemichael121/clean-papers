@@ -1,84 +1,103 @@
-"use client"
+"use client";
 
-import { useState } from 'react'
-import { useRouter } from 'next/navigation'
-import Image from "next/image"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
-import { Label } from "@/components/ui/label"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { useStore } from '@/lib/store'
-import { useToast } from "@/components/ui/use-toast"
-import { processPayment, PAYMENT_METHODS } from '@/lib/payments'
-import { CreditCard, Truck, Shield, MapPin, Phone, Mail, User, Loader2 } from 'lucide-react'
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import Image from "next/image";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { useStore } from "@/lib/store";
+import { useToast } from "@/components/ui/use-toast";
+import { processPayment, PAYMENT_METHODS } from "@/lib/payments";
+import {
+  CreditCard,
+  Truck,
+  Shield,
+  MapPin,
+  Phone,
+  Mail,
+  User,
+  Loader2,
+} from "lucide-react";
+import Link from "next/link";
 
 export default function CheckoutPage() {
-  const router = useRouter()
-  const { cart, getCartTotal, clearCart, addOrder, user, isAuthenticated } = useStore()
-  const { toast } = useToast()
-  
-  const [isProcessing, setIsProcessing] = useState(false)
+  const router = useRouter();
+  const { cart, getCartTotal, clearCart, addOrder, user, isAuthenticated } =
+    useStore();
+  const { toast } = useToast();
+
+  const [isProcessing, setIsProcessing] = useState(false);
   const [formData, setFormData] = useState({
     // Personal Info
-    firstName: user?.name?.split(' ')[0] || '',
-    lastName: user?.name?.split(' ')[1] || '',
-    email: user?.email || '',
-    phone: user?.phone || '',
-    
+    firstName: user?.name?.split(" ")[0] || "",
+    lastName: user?.name?.split(" ")[1] || "",
+    email: user?.email || "",
+    phone: user?.phone || "",
+
     // Shipping Address
-    address: '',
-    city: 'Addis Ababa',
-    region: 'Addis Ababa',
-    postalCode: '', // Ethiopia doesn't use postal codes widely, but keep for flexibility
-    
+    address: "",
+    city: "Addis Ababa",
+    region: "Addis Ababa",
+    postalCode: "", // Ethiopia doesn't use postal codes widely, but keep for flexibility
+
     // Payment
-    paymentMethod: 'telebirr',
-    
+    paymentMethod: "telebirr",
+
     // Additional
-    notes: '',
+    notes: "",
     newsletter: false,
-    terms: false
-  })
+    terms: false,
+  });
 
-  const total = getCartTotal()
-  const shipping = total > 5000 ? 0 : 200 // Free shipping over ETB 5000
-  const taxRate = 0.15 // 15% VAT
-  const tax = Math.round(total * taxRate)
-  const finalTotal = total + shipping + tax
+  const total = getCartTotal();
+  const shipping = total > 5000 ? 0 : 200; // Free shipping over ETB 5000
+  const taxRate = 0.15; // 15% VAT
+  const tax = Math.round(total * taxRate);
+  const finalTotal = total + shipping + tax;
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setFormData(prev => ({
+  const handleInputChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+    setFormData((prev) => ({
       ...prev,
-      [e.target.name]: e.target.value
-    }))
-  }
+      [e.target.name]: e.target.value,
+    }));
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    
+    e.preventDefault();
+
     if (!formData.terms) {
       toast({
         title: "Terms Required",
         description: "Please accept the terms and conditions to continue.",
-        variant: "destructive"
-      })
-      return
+        variant: "destructive",
+      });
+      return;
     }
 
     if (!isAuthenticated) {
       toast({
         title: "Authentication Required",
         description: "Please sign in to complete your order.",
-        variant: "destructive"
-      })
-      router.push('/auth')
-      return
+        variant: "destructive",
+      });
+      router.push("/auth");
+      return;
     }
 
-    setIsProcessing(true)
+    setIsProcessing(true);
 
     try {
       // Simulate payment processing
@@ -88,18 +107,18 @@ export default function CheckoutPage() {
         {
           orderId: `ORD-${Date.now()}`,
           customerEmail: formData.email,
-          items: cart
+          items: cart,
         }
-      )
+      );
 
       if (paymentResult.success) {
         // Create order
         const order = {
           id: `ORD-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-          userId: user?.id || 'guest', // Use actual user ID
+          userId: user?.id || "guest", // Use actual user ID
           items: cart,
           total: finalTotal,
-          status: 'pending' as const,
+          status: "pending" as const,
           createdAt: new Date(),
           shippingAddress: {
             name: `${formData.firstName} ${formData.lastName}`,
@@ -109,47 +128,51 @@ export default function CheckoutPage() {
             region: formData.region,
           },
           paymentMethod: formData.paymentMethod,
-          paymentStatus: 'completed' as const,
-          transactionId: paymentResult.transactionId
-        }
+          paymentStatus: "completed" as const,
+          transactionId: paymentResult.transactionId,
+        };
 
-        addOrder(order)
-        clearCart()
+        addOrder(order);
+        clearCart();
 
         toast({
           title: "Order Placed Successfully!",
           description: `Payment processed. Transaction ID: ${paymentResult.transactionId}`,
-        })
+        });
 
-        router.push('/account/orders')
+        router.push("/account/orders");
       } else {
         toast({
           title: "Payment Failed",
-          description: paymentResult.error || "Please try again or use a different payment method.",
-          variant: "destructive"
-        })
+          description:
+            paymentResult.error ||
+            "Please try again or use a different payment method.",
+          variant: "destructive",
+        });
       }
     } catch (error) {
-      console.error("Checkout error:", error)
+      console.error("Checkout error:", error);
       toast({
         title: "Error",
         description: "Something went wrong during checkout. Please try again.",
-        variant: "destructive"
-      })
+        variant: "destructive",
+      });
     } finally {
-      setIsProcessing(false)
+      setIsProcessing(false);
     }
-  }
+  };
 
   if (cart.length === 0) {
     // Redirect to cart if it's empty
-    router.push('/cart')
-    return null
+    router.push("/cart");
+    return null;
   }
 
   return (
     <div className="container mx-auto px-4 py-8 md:py-12">
-      <h1 className="text-4xl font-bold text-center mb-8 animate-fade-in">Checkout</h1>
+      <h1 className="text-4xl font-bold text-center mb-8 animate-fade-in">
+        Checkout
+      </h1>
 
       <form onSubmit={handleSubmit}>
         <div className="grid lg:grid-cols-3 gap-8">
@@ -161,7 +184,9 @@ export default function CheckoutPage() {
                 <CardTitle className="flex items-center gap-3">
                   <User className="h-6 w-6 text-primary" /> Personal Information
                 </CardTitle>
-                <CardDescription>Provide your contact details for the order.</CardDescription>
+                <CardDescription>
+                  Provide your contact details for the order.
+                </CardDescription>
               </CardHeader>
               <CardContent className="grid md:grid-cols-2 gap-4">
                 <div>
@@ -219,7 +244,9 @@ export default function CheckoutPage() {
                 <CardTitle className="flex items-center gap-3">
                   <MapPin className="h-6 w-6 text-primary" /> Shipping Address
                 </CardTitle>
-                <CardDescription>Where should we deliver your order?</CardDescription>
+                <CardDescription>
+                  Where should we deliver your order?
+                </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div>
@@ -267,26 +294,38 @@ export default function CheckoutPage() {
                 <CardTitle className="flex items-center gap-3">
                   <CreditCard className="h-6 w-6 text-primary" /> Payment Method
                 </CardTitle>
-                <CardDescription>Choose your preferred payment option.</CardDescription>
+                <CardDescription>
+                  Choose your preferred payment option.
+                </CardDescription>
               </CardHeader>
               <CardContent>
-                <RadioGroup 
-                  value={formData.paymentMethod} 
-                  onValueChange={(value) => setFormData(prev => ({ ...prev, paymentMethod: value }))}
+                <RadioGroup
+                  value={formData.paymentMethod}
+                  onValueChange={(value) =>
+                    setFormData((prev) => ({ ...prev, paymentMethod: value }))
+                  }
                   className="space-y-4"
                 >
-                  {PAYMENT_METHODS.filter(method => method.available).map((method) => (
-                    <Label key={method.id} htmlFor={method.id} className="flex items-center space-x-3 p-4 border rounded-lg cursor-pointer hover:bg-accent hover:text-accent-foreground transition-colors has-[:checked]:border-primary has-[:checked]:bg-primary/5">
-                      <RadioGroupItem value={method.id} id={method.id} />
-                      <div className="flex items-center">
-                        <span className="text-2xl mr-3">{method.icon}</span>
-                        <div>
-                          <span className="font-medium">{method.name}</span>
-                          <p className="text-sm text-muted-foreground">{method.description}</p>
+                  {PAYMENT_METHODS.filter((method) => method.available).map(
+                    (method) => (
+                      <Label
+                        key={method.id}
+                        htmlFor={method.id}
+                        className="flex items-center space-x-3 p-4 border rounded-lg cursor-pointer hover:bg-accent hover:text-accent-foreground transition-colors has-[:checked]:border-primary has-[:checked]:bg-primary/5"
+                      >
+                        <RadioGroupItem value={method.id} id={method.id} />
+                        <div className="flex items-center">
+                          <span className="text-2xl mr-3">{method.icon}</span>
+                          <div>
+                            <span className="font-medium">{method.name}</span>
+                            <p className="text-sm text-muted-foreground">
+                              {method.description}
+                            </p>
+                          </div>
                         </div>
-                      </div>
-                    </Label>
-                  ))}
+                      </Label>
+                    )
+                  )}
                 </RadioGroup>
               </CardContent>
             </Card>
@@ -295,7 +334,9 @@ export default function CheckoutPage() {
             <Card className="morphic-blur animate-fade-in delay-300">
               <CardHeader>
                 <CardTitle>Order Notes (Optional)</CardTitle>
-                <CardDescription>Add any special instructions or requests for your order.</CardDescription>
+                <CardDescription>
+                  Add any special instructions or requests for your order.
+                </CardDescription>
               </CardHeader>
               <CardContent>
                 <Textarea
@@ -315,21 +356,48 @@ export default function CheckoutPage() {
                   <Checkbox
                     id="terms"
                     checked={formData.terms}
-                    onCheckedChange={(checked) => setFormData(prev => ({ ...prev, terms: !!checked }))}
+                    onCheckedChange={(checked) =>
+                      setFormData((prev) => ({ ...prev, terms: !!checked }))
+                    }
                     required
                   />
-                  <Label htmlFor="terms" className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-                    I agree to the <Link href="/terms" className="text-primary hover:underline">Terms and Conditions</Link> and <Link href="/privacy" className="text-primary hover:underline">Privacy Policy</Link> *
+                  <Label
+                    htmlFor="terms"
+                    className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                  >
+                    I agree to the{" "}
+                    <Link
+                      href="/terms"
+                      className="text-primary hover:underline"
+                    >
+                      Terms and Conditions
+                    </Link>{" "}
+                    and{" "}
+                    <Link
+                      href="/privacy"
+                      className="text-primary hover:underline"
+                    >
+                      Privacy Policy
+                    </Link>{" "}
+                    *
                   </Label>
                 </div>
-                
+
                 <div className="flex items-center space-x-2">
                   <Checkbox
                     id="newsletter"
                     checked={formData.newsletter}
-                    onCheckedChange={(checked) => setFormData(prev => ({ ...prev, newsletter: !!checked }))}
+                    onCheckedChange={(checked) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        newsletter: !!checked,
+                      }))
+                    }
                   />
-                  <Label htmlFor="newsletter" className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+                  <Label
+                    htmlFor="newsletter"
+                    className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                  >
                     Subscribe to our newsletter for special offers and updates
                   </Label>
                 </div>
@@ -348,7 +416,10 @@ export default function CheckoutPage() {
                   {cart.map((item) => (
                     <div key={item.id} className="flex items-center space-x-3">
                       <Image
-                        src={item.image || "/placeholder.svg?height=50&width=50&query=product thumbnail"}
+                        src={
+                          item.image ||
+                          "/placeholder.svg?height=50&width=50&query=product thumbnail"
+                        }
                         alt={item.name}
                         width={50}
                         height={50}
@@ -356,7 +427,9 @@ export default function CheckoutPage() {
                       />
                       <div className="flex-1">
                         <p className="font-medium text-sm">{item.name}</p>
-                        <p className="text-xs text-muted-foreground">Qty: {item.quantity}</p>
+                        <p className="text-xs text-muted-foreground">
+                          Qty: {item.quantity}
+                        </p>
                       </div>
                       <p className="font-medium">
                         ETB {(item.price * item.quantity).toFixed(2)}
@@ -373,11 +446,13 @@ export default function CheckoutPage() {
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Shipping:</span>
                     <span>
-                      {shipping === 0 ? 'Free' : `ETB ${shipping.toFixed(2)}`}
+                      {shipping === 0 ? "Free" : `ETB ${shipping.toFixed(2)}`}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">VAT ({taxRate * 100}%):</span>
+                    <span className="text-muted-foreground">
+                      VAT ({taxRate * 100}%):
+                    </span>
                     <span>ETB {tax.toFixed(2)}</span>
                   </div>
                   <div className="flex justify-between font-bold text-lg border-t pt-2">
@@ -389,9 +464,9 @@ export default function CheckoutPage() {
             </Card>
 
             <div className="space-y-3 animate-fade-in delay-600">
-              <Button 
-                type="submit" 
-                size="lg" 
+              <Button
+                type="submit"
+                size="lg"
                 className="w-full btn-hover-lift"
                 disabled={isProcessing || !formData.terms}
               >
@@ -407,7 +482,7 @@ export default function CheckoutPage() {
                   </>
                 )}
               </Button>
-              
+
               <div className="text-center text-xs text-muted-foreground space-y-1">
                 <p>🔒 Secure payment processing</p>
                 <p>📞 24/7 customer support</p>
@@ -418,5 +493,5 @@ export default function CheckoutPage() {
         </div>
       </form>
     </div>
-  )
+  );
 }
